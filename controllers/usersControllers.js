@@ -14,6 +14,11 @@ const RegisterUser = asyncHandler(async (req,res) => {
         throw new Error("All fields are mandatory");
     }
 
+    if(String(password).length < 8){
+        res.status(400);
+        throw new Error("Password must be at least 8 characters");
+    }
+
     const userAvailable = await User.findOne({ email });
 
     if(userAvailable){
@@ -22,14 +27,12 @@ const RegisterUser = asyncHandler(async (req,res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
-    console.log("hashedPassword :", hashedPassword)
 
     const user = await User.create({
         username, 
         email, 
         password: hashedPassword,
     })
-    console.log(`User created ${user}`)
 
     if(user){
         res.status(200).json({
@@ -47,7 +50,6 @@ const RegisterUser = asyncHandler(async (req,res) => {
 //@route POST /api/users/login
 //@access public
 const LoginUser = asyncHandler(async (req,res) => {
-    console.log(req.body)
        const { email, password } = req.body;
 
     if(!email || !password) {
@@ -65,7 +67,7 @@ const LoginUser = asyncHandler(async (req,res) => {
                 email: user.email,
             }
         },process.env.ACCESS_TOKEN_SECERET,
-        { expiresIn: '15m'}
+        { expiresIn: '8h' }
     )
 
         res.status(200).json({accessToken})

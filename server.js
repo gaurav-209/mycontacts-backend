@@ -9,7 +9,7 @@ const port = process.env.PORT || 5000;
 
 // ✅ Middleware
 app.use(cors({
-  origin: ["https://mycontacts-frontend-ten.vercel.app", "http://localhost:5173"],
+  origin: ["https://mycontacts-frontend-ten.vercel.app", /^http:\/\/localhost:\d+$/], // the live site + any local dev port
   methods: ["GET", "POST", "PUT", "DELETE"],
   credentials: true
 }));

@@ -28,6 +28,15 @@ const contactSchema = mongoose.Schema({
   notes: String,
   birthday: Date,
   tags: [String],
+  altPhone: String,
+  website: String,
+  linkedin: String,
+  relationship: {
+    type: String,
+    enum: ['', 'family', 'friend', 'work', 'client', 'other'],
+    default: '',
+  },
+  lastContacted: Date,
   isFavorite: {
     type: Boolean,
     default: false,

@@ -1,27 +1,23 @@
 const asynchandler = require('express-async-handler')
 const jwt = require("jsonwebtoken")
 
-const validateToken = asynchandler(async(req,res,next) => {
-    let token;
-    let authHeader = req.headers.authorization || req.headers.Authorization;
+// Requires "Authorization: Bearer <token>". Missing or invalid tokens get a 401 (instead of hanging or crashing the server).
+const validateToken = asynchandler(async (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
 
-    if(authHeader && authHeader.startsWith("Bearer")){
-        token = authHeader.split(" ")[1];
-        
-        jwt.verify(token, process.env.ACCESS_TOKEN_SECERET, (err, decoded) => {
-            if(err) {
-                res.status(401);
-                throw new Error("User is not authorised");
-            }
-            req.user = decoded.user;
-            next();
-        });
-
-        if(!token) {
-            res.status(401);
-            throw new Error("User is not authorised or token is missing")
-        }
+    if (!token) {
+        res.status(401);
+        throw new Error("User is not authorised or token is missing");
     }
+
+    try {
+        req.user = jwt.verify(token, process.env.ACCESS_TOKEN_SECERET).user;
+    } catch {
+        res.status(401);
+        throw new Error("User is not authorised");
+    }
+    next();
 });
 
 module.exports = validateToken
